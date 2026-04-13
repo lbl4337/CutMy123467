@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CutMy 订单管理</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>" />
+  <style>
+    :root {
+      --brand: #2D6A4F;
+      --accent: #E05C3A;
+      --bg: #F5F5F5;
+      --card: #FFFFFF;
+      --text: #1B1B1B;
+      --muted: #6B7280;
+      --border: #EAE0D8;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--brand);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .topbar-left a {
+      color: white;
+      text-decoration: none;
+      padding: 6px 16px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 30px;
+      font-size: 13px;
+    }
+
+    .topbar-left h1 {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .refresh-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .filter-bar {
+      background: var(--card);
+      padding: 10px 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-btn {
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+
+    .filter-btn.active {
+      border-color: var(--accent);
+      background: #FEF0EB;
+      color: var(--accent);
+    }
+
+    .filter-btn .count {
+      background: var(--border);
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-left: 4px;
+    }
+
+    .filter-btn.active .count {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .order-list {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .order-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+    }
+
+    .order-header {
+      background: #FAFAFA;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .order-id {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--brand);
+      font-family: monospace;
+    }
+
+    .order-date {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .status-pending {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .status-paid {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+
+    .status-confirmed {
+      background: #D8F3DC;
+      color: var(--brand);
+    }
+
+    .status-completed {
+      background: #D8F3DC;
+      color: var(--brand);
+    }
+
+    .order-body {
+      padding: 14px 16px;
+    }
+
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 3px 0;
+    }
+
+    .order-row .label {
+      color: var(--muted);
+    }
+
+    .order-row .value {
+      font-weight: 600;
+    }
+
+    .order-actions {
+      padding: 10px 16px 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #D8F3DC;
+      color: var(--brand);
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .action-btn.success {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--brand);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 20px;
+      font-size: 14px;
+      opacity: 0;
+      transition: all .3s;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .conn-status {
+      position: fixed;
+      top: 70px;
+      right: 16px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      z-index: 99;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .conn-dot.green {
+      background: #10B981;
+    }
+
+    .conn-dot.red {
+      background: #EF4444;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <a href="index.html">📊 报价计算器</a>
+      <h1>🌿 订单管理</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="badge" id="total-count">共 0 单</div>
+      <button class="refresh-btn" onclick="loadOrders()">🔄</button>
+    </div>
+  </div>
+
+  <div class="conn-status" id="conn-status">
+    <div class="conn-dot red" id="conn-dot"></div>
+    <span id="conn-text">未连接</span>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">全部 <span class="count"
+        id="count-all">0</span></button>
+    <button class="filter-btn" data-filter="pending" onclick="setFilter('pending')">待处理 <span class="count"
+        id="count-pending">0</span></button>
+    <button class="filter-btn" data-filter="paid" onclick="setFilter('paid')">已支付 <span class="count"
+        id="count-paid">0</span></button>
+    <button class="filter-btn" data-filter="confirmed" onclick="setFilter('confirmed')">已确认 <span class="count"
+        id="count-confirmed">0</span></button>
+    <button class="filter-btn" data-filter="completed" onclick="setFilter('completed')">已完成 <span class="count"
+        id="count-completed">0</span></button>
+  </div>
+
+  <div class="order-list" id="order-list">
+    <div class="empty-state">
+      <div style="font-size:48px;margin-bottom:12px;">📦</div>
+      <p>暂无订单</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let orders = [];
+    let currentFilter = 'all';
+
+    async function loadOrders() {
+      const btn = document.querySelector('.refresh-btn');
+      btn.style.animation = 'spin 1s linear infinite';
+      updateConnStatus('red', '加载中...');
+
+      try {
+        const response = await fetch('/.netlify/functions/getOrders');
+        const data = await response.json();
+        orders = data.orders || data || [];
+        renderOrders();
+        updateConnStatus('green', `已连接 (${orders.length}单)`);
+      } catch (e) {
+        console.error('加载失败', e);
+        updateConnStatus('red', '连接失败');
+        orders = JSON.parse(localStorage.getItem('cutmy_orders') || '[]');
+        renderOrders();
+      } finally {
+        btn.style.animation = '';
+      }
+    }
+
+    function renderOrders() {
+      const filtered = currentFilter === 'all' ? orders : orders.filter(o => o.status === currentFilter);
+      const counts = { all: orders.length, pending: 0, paid: 0, confirmed: 0, completed: 0 };
+      orders.forEach(o => { if (counts[o.status] !== undefined) counts[o.status]++; });
+      document.getElementById('total-count').textContent = `共 ${counts.all} 单`;
+      ['all', 'pending', 'paid', 'confirmed', 'completed'].forEach(k => { const el = document.getElementById(`count-${k}`); if (el) el.textContent = counts[k] || 0; });
+
+      const list = document.getElementById('order-list');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state"><div style="font-size:48px;">📦</div><p>暂无订单</p></div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(o => `
+    <div class="order-card">
+      <div class="order-header">
+        <div class="order-id">${o.order_id || 'ORD-' + o.id}</div>
+        ${getStatusBadge(o.status)}
+        <div class="order-date">${formatDate(o.created_at || o.order_date)}</div>
+      </div>
+      <div class="order-body">
+        <div class="order-row"><span class="label">客户</span><span class="value">${o.client_name || '—'} ${o.client_contact ? '· ' + o.client_contact : ''}</span></div>
+        <div class="order-row"><span class="label">板材</span><span class="value">${(o.items || []).length} 件</span></div>
+        <div class="order-row"><span class="label">总金额</span><span class="value" style="color:var(--accent);font-size:16px;">¥${o.total || '--'}</span></div>
+      </div>
+      <div class="order-actions">
+        <button class="action-btn" onclick="viewDetail('${o.order_id || o.id}')">👁 查看</button>
+        ${o.status === 'pending' ? `<button class="action-btn primary" onclick="updateStatus('${o.order_id || o.id}', 'paid')">💰 标记已支付</button>` : ''}
+        ${o.status === 'paid' ? `<button class="action-btn success" onclick="updateStatus('${o.order_id || o.id}', 'confirmed')">✅ 确认生产</button>` : ''}
+        ${o.status === 'confirmed' ? `<button class="action-btn" onclick="updateStatus('${o.order_id || o.id}', 'completed')">🏁 完成</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function getStatusBadge(status) {
+      const map = { pending: { cls: 'status-pending', text: '待处理' }, paid: { cls: 'status-paid', text: '已支付' }, confirmed: { cls: 'status-confirmed', text: '已确认' }, completed: { cls: 'status-completed', text: '已完成' } };
+      const s = map[status] || { cls: 'status-pending', text: status };
+      return `<span class="status-badge ${s.cls}">${s.text}</span>`;
+    }
+
+    function formatDate(str) {
+      if (!str) return '—';
+      try { return new Date(str).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+      catch { return str; }
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`.filter-btn[data-filter="${filter}"]`).classList.add('active');
+      renderOrders();
+    }
+
+    async function updateStatus(orderId, newStatus) {
+      const order = orders.find(o => (o.order_id || o.id) === orderId);
+      if (!order) return;
+      order.status = newStatus;
+      localStorage.setItem('cutmy_orders', JSON.stringify(orders));
+      renderOrders();
+      showToast('状态已更新');
+      try {
+        await fetch('/.netlify/functions/updateOrder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId, status: newStatus })
+        });
+      } catch (e) { console.error('同步失败', e); }
+    }
+
+    function viewDetail(orderId) {
+      const order = orders.find(o => (o.order_id || o.id) === orderId);
+      if (!order) return;
+      const items = order.items || [];
+      let msg = `订单：${order.order_id || order.id}\n客户：${order.client_name}\n`;
+      items.forEach((item, i) => { msg += `\n板材${i + 1}：${item.material} ${item.L}×${item.W}mm ×${item.qty}块 ¥${item.subtotal}`; });
+      msg += `\n\n总价：¥${order.total}`;
+      alert(msg);
+    }
+
+    function updateConnStatus(color, text) {
+      document.getElementById('conn-dot').className = `conn-dot ${color}`;
+      document.getElementById('conn-text').textContent = text;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    const style = document.createElement('style');
+    style.textContent = `@keyframes spin { to { transform: rotate(360deg); } }`;
+    document.head.appendChild(style);
+
+    loadOrders();
+    setInterval(loadOrders, 30000);
+  </script>
+</body>
+
+</html>
